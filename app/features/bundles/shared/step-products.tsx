@@ -1,4 +1,5 @@
 import { useAppBridge } from "@shopify/app-bridge-react";
+
 import type { SelectedProduct, BundleType } from "~/types";
 
 interface StepProductsProps {
@@ -86,62 +87,74 @@ export function StepProducts({
           {products.length > 0 ? "Edit Products" : "Browse Products"}
         </s-button>
 
-        {products.length > 0 && (
-          <s-resource-list>
+
+        <s-table>
+          <s-table-header>
+            <s-table-row>
+              <s-table-cell>Product</s-table-cell>
+              <s-table-cell>Quantity</s-table-cell>
+              {showRewardToggle && <s-table-cell>Reward</s-table-cell>}
+              <s-table-cell>Actions</s-table-cell>
+            </s-table-row>
+          </s-table-header>
+
+          <s-table-body>
             {products.map((product) => (
-              <s-resource-item
-                key={product.id}
-                id={product.id}
-                media={
-                  product.featuredImage?.url ? (
-                    <s-thumbnail
-                      source={product.featuredImage.url}
-                      alt={product.featuredImage.altText ?? product.title}
-                      size="small"
-                    />
-                  ) : undefined
-                }
-              >
-                <s-stack direction="block" gap="tight">
-                  <s-text variant="headingSm">{product.title}</s-text>
-                  <s-text tone="subdued" variant="bodySm">
-                    ID: {product.id.split("/").pop()}
-                  </s-text>
-                  <s-stack direction="inline" gap="base" align="center">
-                    <s-text variant="bodySm">Quantity:</s-text>
-                    <s-text-field
-                      type="number"
-                      value={String(product.quantity)}
-                      min="1"
-                      style={{ width: "80px" }}
-                      onInput={(e: any) =>
-                        updateQuantity(
-                          product.id,
-                          parseInt(e.target.value, 10) || 1,
-                        )
-                      }
-                    />
-                    {showRewardToggle && (
-                      <s-checkbox
-                        checked={product.isReward}
-                        onChange={() => toggleReward(product.id)}
-                      >
-                        Reward Product
-                      </s-checkbox>
+              <s-table-row key={product.id}>
+                <s-table-cell>
+                  <s-stack direction="inline" gap="base" alignContent="center">
+                    {product.featuredImage?.originalSrc && (
+                      <s-thumbnail
+                        src={product.featuredImage.originalSrc}
+                        alt={product.title}
+                        size="small"
+                      />
                     )}
-                    <s-button
-                      variant="tertiary"
-                      tone="critical"
-                      onClick={() => removeProduct(product.id)}
-                    >
-                      Remove
-                    </s-button>
+
+                    <s-stack direction="block" gap="none">
+                      <s-text>{product.title}</s-text>
+                      <s-text color="subdued">
+                        #{product.id.split("/").pop()}
+                      </s-text>
+                    </s-stack>
                   </s-stack>
-                </s-stack>
-              </s-resource-item>
+                </s-table-cell>
+
+                <s-table-cell>
+                  <s-number-field
+                    min={1}
+                    value={String(product.quantity)}
+                    onInput={(e: any) =>
+                      updateQuantity(
+                        product.id,
+                        parseInt(e.target.value, 10) || 1
+                      )
+                    }
+                  />
+                </s-table-cell>
+
+                {showRewardToggle && (
+                  <s-table-cell>
+                    <s-checkbox
+                      checked={product.isReward}
+                      onChange={() => toggleReward(product.id)}
+                    />
+                  </s-table-cell>
+                )}
+
+                <s-table-cell>
+                  <s-button
+                    tone="critical"
+                    variant="tertiary"
+                    onClick={() => removeProduct(product.id)}
+                  >
+                    Remove
+                  </s-button>
+                </s-table-cell>
+              </s-table-row>
             ))}
-          </s-resource-list>
-        )}
+          </s-table-body>
+        </s-table>
 
         {products.length === 0 && (
           <s-box
@@ -150,7 +163,7 @@ export function StepProducts({
             borderRadius="base"
             background="subdued"
           >
-            <s-text tone="subdued" alignment="center">
+            <s-text color="subdued">
               No products selected. Click &quot;Browse Products&quot; to get
               started.
             </s-text>

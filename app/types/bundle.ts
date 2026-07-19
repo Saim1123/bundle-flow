@@ -136,7 +136,7 @@ export interface SelectedProduct {
   id: string;
   title: string;
   handle: string;
-  featuredImage?: { url: string; altText?: string } | null;
+  featuredImage?: { url: string; altText?: string; originalSrc: string } | null;
   variants: SelectedProductVariant[];
   // Which variant was selected (first by default)
   selectedVariantId?: string;

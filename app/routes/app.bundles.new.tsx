@@ -45,7 +45,12 @@ export default function NewBundlePage() {
   return (
     <s-page
       heading="Create Bundle"
-      breadcrumbs={[{ content: "Bundles", onAction: () => navigate("/app/bundles") }]}
+      breadcrumbActions={[
+        {
+          content: "Bundles",
+          onAction: () => navigate("/app/bundles"),
+        },
+      ]}
     >
       <BundleWizard
         onSuccess={(bundleId) => navigate(`/app/bundles/${bundleId}`)}
