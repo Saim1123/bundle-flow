@@ -103,13 +103,11 @@ export default function BundleDetailPage() {
           <s-text color="subdued">No products attached.</s-text>
         ) : (
           <s-table>
-            <s-table-header>
               <s-table-header-row>
                 <s-table-header>Product</s-table-header>
                 <s-table-header>Quantity</s-table-header>
                 <s-table-header>Reward</s-table-header>
               </s-table-header-row>
-            </s-table-header>
 
             <s-table-body>
               {products.map((product: any) => {
