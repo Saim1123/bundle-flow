@@ -18,12 +18,11 @@ export function MixMatchRulesStep({
         </s-paragraph>
 
         <s-stack direction="inline" gap="base">
-          <s-text-field
+          <s-number-field
             label="Minimum Selections"
-            type="number"
             value={String(config.minSelections)}
-            min="1"
-            helpText="Minimum number of products a customer must choose."
+            min={1}
+            details="Minimum number of products a customer must choose."
             onInput={(e: any) =>
               onChange({
                 ...config,
@@ -31,12 +30,11 @@ export function MixMatchRulesStep({
               })
             }
           />
-          <s-text-field
+          <s-number-field
             label="Maximum Selections"
-            type="number"
             value={String(config.maxSelections)}
-            min={String(config.minSelections)}
-            helpText="Maximum number of products a customer can choose."
+            min={config.minSelections}
+            details="Maximum number of products a customer can choose."
             onInput={(e: any) =>
               onChange({
                 ...config,
@@ -47,13 +45,17 @@ export function MixMatchRulesStep({
         </s-stack>
 
         <s-checkbox
+          label="Allow customers to select the same product multiple times"
           checked={config.allowDuplicates}
-          onChange={(e: any) =>
-            onChange({ ...config, allowDuplicates: e.target.checked })
-          }
-        >
-          Allow customers to select the same product multiple times
-        </s-checkbox>
+          onChange={(event: Event) => {
+            const checkbox = event.currentTarget as HTMLInputElement;
+
+            onChange({
+              ...config,
+              allowDuplicates: checkbox.checked,
+            });
+          }}
+        />
       </s-stack>
     </s-section>
   );
