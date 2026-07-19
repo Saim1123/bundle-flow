@@ -1,6 +1,7 @@
 import type { LoaderFunctionArgs, HeadersFunction } from "react-router";
 import { useLoaderData } from "react-router";
 import { boundary } from "@shopify/shopify-app-react-router/server";
+
 import { authenticate } from "~/shopify.server";
 import { getAnalyticsForShop } from "~/repositories/analytics.repository";
 import { getDashboardStats } from "~/services/bundle.service";
@@ -51,63 +52,72 @@ export default function AnalyticsPage() {
     <s-page heading="Analytics">
       {/* Overview Stats */}
       <s-section heading="Last 30 Days">
-        <s-layout columns="1-1-1-1-1" gap="base">
-          <StatCard title="Total Views" value={bundleStats.reduce((s: number, b: any) => s + b.views, 0)} />
-          <StatCard title="Add to Carts" value={bundleStats.reduce((s: number, b: any) => s + b.addToCarts, 0)} />
-          <StatCard title="Purchases" value={stats.bundleOrders} />
-          <StatCard title="Revenue" value={formatCurrency(stats.revenueGenerated)} />
-          <StatCard title="Conversion Rate" value={formatPercentage(stats.conversionRate)} />
-        </s-layout>
+        <s-grid gridTemplateColumns="repeat(3, 1fr)" gap="base">
+          <s-grid-item>
+            <StatCard title="Total Views" value={bundleStats.reduce((s: number, b: any) => s + b.views, 0)} />
+          </s-grid-item>
+          <s-grid-item>
+            <StatCard title="Add to Carts" value={bundleStats.reduce((s: number, b: any) => s + b.addToCarts, 0)} />
+          </s-grid-item>
+          <s-grid-item>
+            <StatCard title="Purchases" value={stats.bundleOrders} />
+          </s-grid-item>
+          <s-grid-item>
+            <StatCard title="Revenue" value={formatCurrency(stats.revenueGenerated)} />
+          </s-grid-item>
+          <s-grid-item>
+            <StatCard title="Conversion Rate" value={formatPercentage(stats.conversionRate)} />
+          </s-grid-item>
+        </s-grid>
       </s-section>
 
       {/* Per-bundle breakdown */}
       <s-section heading="Bundle Performance">
         {bundleStats.length === 0 ? (
-          <s-empty-state heading="No analytics data yet">
-            <s-paragraph>
-              Analytics will appear here once customers start viewing and
-              purchasing bundles.
-            </s-paragraph>
-          </s-empty-state>
+          <s-section padding="base">
+            <s-box
+              padding="base"
+              background="subdued"
+              border="base"
+              borderRadius="base"
+            >
+              <s-stack direction="block" gap="base" alignItems="start">
+                <s-heading>No analytics data yet</s-heading>
+                <s-paragraph tone="neutral" color="subdued">
+                  Analytics will appear here once customers start viewing and
+                  purchasing bundles.
+                </s-paragraph>
+              </s-stack>
+            </s-box>
+          </s-section>
         ) : (
-          <s-index-table
-            resource-name={{ singular: "bundle", plural: "bundles" }}
-            item-count={bundleStats.length}
-            headings={[
-              { title: "Bundle" },
-              { title: "Views" },
-              { title: "Add to Carts" },
-              { title: "Purchases" },
-              { title: "Revenue" },
-              { title: "Conv. Rate" },
-            ]}
-          >
-            {bundleStats.map((row: any) => (
-              <s-index-table-row key={row.bundleId} id={row.bundleId}>
-                <s-index-table-cell>
-                  <s-stack direction="block" gap="none">
-                    <s-text variant="headingSm">{row.bundleName}</s-text>
-                    <s-text tone="subdued" variant="bodySm">
-                      {row.bundleType.replace(/_/g, " ")}
-                    </s-text>
-                  </s-stack>
-                </s-index-table-cell>
-                <s-index-table-cell>{row.views}</s-index-table-cell>
-                <s-index-table-cell>{row.addToCarts}</s-index-table-cell>
-                <s-index-table-cell>{row.purchases}</s-index-table-cell>
-                <s-index-table-cell>
-                  {formatCurrency(row.revenue)}
-                </s-index-table-cell>
-                <s-index-table-cell>
-                  {row.views > 0
-                    ? formatPercentage(
-                        Math.round((row.purchases / row.views) * 100 * 10) / 10,
-                      )
-                    : "—"}
-                </s-index-table-cell>
-              </s-index-table-row>
-            ))}
-          </s-index-table>
+          <s-table>
+            <s-table-header-row>
+              <s-table-header listSlot="primary">Bundle</s-table-header>
+              <s-table-header format="numeric">Views</s-table-header>
+              <s-table-header format="numeric">Add to Carts</s-table-header>
+              <s-table-header format="numeric">Purchases</s-table-header>
+              <s-table-header format="currency">Revenue</s-table-header>
+              <s-table-header format="numeric">Conv. Rate</s-table-header>
+            </s-table-header-row>
+
+            <s-table-body>
+              {bundleStats.map((row) => (
+                <s-table-row key={row.bundleId}>
+                  <s-table-cell>{row.bundleName}</s-table-cell>
+                  <s-table-cell>{row.views}</s-table-cell>
+                  <s-table-cell>{row.addToCarts}</s-table-cell>
+                  <s-table-cell>{row.purchases}</s-table-cell>
+                  <s-table-cell>{formatCurrency(row.revenue)}</s-table-cell>
+                  <s-table-cell>
+                    {row.views > 0
+                      ? formatPercentage((row.purchases / row.views) * 100)
+                      : "—"}
+                  </s-table-cell>
+                </s-table-row>
+              ))}
+            </s-table-body>
+          </s-table>
         )}
       </s-section>
     </s-page>
