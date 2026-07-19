@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import type {
   LoaderFunctionArgs,
   ActionFunctionArgs,
@@ -7,11 +7,12 @@ import type {
 import { useLoaderData, useNavigate, useFetcher, useSearchParams } from "react-router";
 import { boundary } from "@shopify/shopify-app-react-router/server";
 import { useAppBridge } from "@shopify/app-bridge-react";
+
 import { authenticate } from "~/shopify.server";
 import { listBundles, deleteBundle, archiveBundle, duplicateBundle } from "~/services/bundle.service";
 import { handleActionError } from "~/lib/errors";
 import { StatusBadge, BundleTypeBadge, ConfirmModal, EmptyState } from "~/components/ui";
-import { BUNDLE_TYPE_LABELS, ITEMS_PER_PAGE } from "~/lib/constants";
+import { ITEMS_PER_PAGE } from "~/lib/constants";
 import { formatDate } from "~/utils/format";
 import type { BundleWithRelations } from "~/repositories/bundle.repository";
 
@@ -46,9 +47,10 @@ export const action = async ({ request }: ActionFunctionArgs) => {
       case "archive":
         await archiveBundle(session.shop, bundleId);
         return { success: true, intent };
-      case "duplicate":
+      case "duplicate": {
         const dup = await duplicateBundle(session.shop, bundleId);
         return { success: true, intent, bundleId: dup.id };
+      }
       default:
         return { error: "Unknown action" };
     }
@@ -80,11 +82,32 @@ export default function BundlesPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const fetcher = useFetcher<{ success?: boolean; intent?: string; error?: string; bundleId?: string }>();
   const shopify = useAppBridge();
+  const toastRef = useRef<string | null>(null);
 
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
-  const [searchValue, setSearchValue] = useState(filters.search ?? "");
 
   const totalPages = Math.ceil(total / ITEMS_PER_PAGE);
+  const currentType = filters.type ?? "";
+  const currentStatus = filters.status ?? "";
+
+  // Show toast only once per action response
+  useEffect(() => {
+    const key = fetcher.data?.intent ?? fetcher.data?.error ?? null;
+    if (!key || toastRef.current === key) return;
+    toastRef.current = key;
+
+    if (fetcher.data?.success) {
+      const msg =
+        fetcher.data.intent === "delete"
+          ? "Bundle deleted"
+          : fetcher.data.intent === "archive"
+            ? "Bundle archived"
+            : "Bundle duplicated";
+      shopify.toast.show(msg);
+    } else if (fetcher.data?.error) {
+      shopify.toast.show(fetcher.data.error, { isError: true });
+    }
+  }, [fetcher.data]);
 
   function updateFilter(key: string, value: string) {
     const params = new URLSearchParams(searchParams);
@@ -97,34 +120,13 @@ export default function BundlesPage() {
     setSearchParams(params);
   }
 
-  function handleSearch() {
-    updateFilter("search", searchValue);
-  }
-
   function handleAction(intent: string, bundleId: string) {
     if (intent === "delete") {
       setConfirmDelete(bundleId);
       return;
     }
-    fetcher.submit(
-      { intent, bundleId },
-      { method: "POST" },
-    );
-  }
-
-  // Toast on action success
-  if (fetcher.data?.success) {
-    const msg =
-      fetcher.data.intent === "delete"
-        ? "Bundle deleted"
-        : fetcher.data.intent === "archive"
-          ? "Bundle archived"
-          : "Bundle duplicated";
-    shopify.toast.show(msg);
-  }
-
-  if (fetcher.data?.error) {
-    shopify.toast.show(fetcher.data.error, { isError: true });
+    toastRef.current = null; // reset so next toast fires
+    fetcher.submit({ intent, bundleId }, { method: "POST" });
   }
 
   return (
@@ -137,52 +139,9 @@ export default function BundlesPage() {
         Create Bundle
       </s-button>
 
-      {/* Filters */}
-      <s-section>
-        <s-stack direction="inline" gap="base" align="end">
-          <s-text-field
-            label="Search"
-            value={searchValue}
-            placeholder="Search bundles..."
-            clearButton
-            onInput={(e: any) => setSearchValue(e.target.value)}
-            onClearButtonClick={() => {
-              setSearchValue("");
-              updateFilter("search", "");
-            }}
-          />
-          <s-button onClick={handleSearch}>Search</s-button>
-
-          <s-select
-            label="Type"
-            value={filters.type ?? ""}
-            onChange={(e: any) => updateFilter("type", e.target.value)}
-          >
-            {BUNDLE_TYPE_OPTIONS.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </s-select>
-
-          <s-select
-            label="Status"
-            value={filters.status ?? ""}
-            onChange={(e: any) => updateFilter("status", e.target.value)}
-          >
-            {STATUS_OPTIONS.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </s-select>
-        </s-stack>
-      </s-section>
-
-      {/* Table */}
-      {bundles.length === 0 ? (
+      {bundles.length === 0 && !filters.search && !filters.type && !filters.status ? (
         <EmptyState
-          heading="No bundles found"
+          heading="No bundles yet"
           description="Create your first bundle to get started."
           action={{
             label: "Create Bundle",
@@ -190,116 +149,172 @@ export default function BundlesPage() {
           }}
         />
       ) : (
-        <s-index-table
-          resource-name={{ singular: "bundle", plural: "bundles" }}
-          item-count={total}
-          headings={[
-            { title: "Bundle" },
-            { title: "Type" },
-            { title: "Status" },
-            { title: "Products" },
-            { title: "Discount" },
-            { title: "Created" },
-            { title: "Actions" },
-          ]}
-        >
-          {bundles.map((bundle: BundleWithRelations) => (
-            <s-index-table-row key={bundle.id} id={bundle.id}>
-              {/* Bundle name + image */}
-              <s-index-table-cell>
-                <s-stack direction="inline" gap="tight" align="center">
-                  {bundle.coverImageUrl && (
-                    <s-thumbnail
-                      source={bundle.coverImageUrl}
-                      alt={bundle.name}
-                      size="small"
-                    />
-                  )}
-                  <s-link onClick={() => navigate(`/app/bundles/${bundle.id}`)}>
-                    {bundle.name}
-                  </s-link>
-                </s-stack>
-              </s-index-table-cell>
+        <s-table>
+          {/* ── Search field built into the table filter slot ── */}
+          <s-search-field
+            slot="filters"
+            label="Search bundles"
+            label-accessibility-visibility="exclusive"
+            placeholder="Search bundles..."
+            value={filters.search ?? ""}
+            onInput={(e: any) => updateFilter("search", e.target.value)}
+          />
 
-              <s-index-table-cell>
-                <BundleTypeBadge type={bundle.type as any} />
-              </s-index-table-cell>
+          {/* ── Type filter ── */}
+          <s-select
+            slot="filters"
+            label="Type"
+            value={currentType}
+            onChange={(e: any) => updateFilter("type", e.target.value)}
+          >
+            {BUNDLE_TYPE_OPTIONS.map((opt) => (
+              <s-option
+                key={opt.value}
+                value={opt.value}
+                {...(currentType === opt.value ? { selected: true } : {})}
+              >
+                {opt.label}
+              </s-option>
+            ))}
+          </s-select>
 
-              <s-index-table-cell>
-                <StatusBadge status={bundle.status as any} />
-              </s-index-table-cell>
+          {/* ── Status filter ── */}
+          <s-select
+            slot="filters"
+            label="Status"
+            value={currentStatus}
+            onChange={(e: any) => updateFilter("status", e.target.value)}
+          >
+            {STATUS_OPTIONS.map((opt) => (
+              <s-option
+                key={opt.value}
+                value={opt.value}
+                {...(currentStatus === opt.value ? { selected: true } : {})}
+              >
+                {opt.label}
+              </s-option>
+            ))}
+          </s-select>
 
-              <s-index-table-cell>
-                <s-text>{bundle.items.length}</s-text>
-              </s-index-table-cell>
+          {/* ── Table headers ── */}
+          <s-table-header-row>
+            <s-table-header>Bundle</s-table-header>
+            <s-table-header>Type</s-table-header>
+            <s-table-header>Status</s-table-header>
+            <s-table-header format="numeric">Products</s-table-header>
+            <s-table-header format="numeric">Discount</s-table-header>
+            <s-table-header>Created</s-table-header>
+            <s-table-header>Actions</s-table-header>
+          </s-table-header-row>
 
-              <s-index-table-cell>
-                {bundle.discount ? (
-                  <s-text>
-                    {bundle.discount.type === "PERCENTAGE"
-                      ? `${bundle.discount.value}%`
-                      : bundle.discount.type === "FREE"
-                        ? "Free"
-                        : `$${bundle.discount.value}`}
-                  </s-text>
-                ) : (
-                  <s-text tone="subdued">None</s-text>
-                )}
-              </s-index-table-cell>
+          {/* ── Table body ── */}
+          <s-table-body>
+            {bundles.length === 0 ? (
+              <s-table-row>
+                <s-table-cell>
+                  <s-text tone="neutral">No bundles match your filters.</s-text>
+                </s-table-cell>
+              </s-table-row>
+            ) : (
+              bundles.map((bundle: BundleWithRelations) => (
+                <s-table-row key={bundle.id}>
+                  {/* Bundle name + image */}
+                  <s-table-cell>
+                    <s-stack direction="inline" gap="base">
+                      {bundle.coverImageUrl && (
+                        <s-thumbnail
+                          src={bundle.coverImageUrl}
+                          alt={bundle.name}
+                          size="small"
+                        />
+                      )}
+                      <s-link onClick={() => navigate(`/app/bundles/${bundle.id}`)}>
+                        {bundle.name}
+                      </s-link>
+                    </s-stack>
+                  </s-table-cell>
 
-              <s-index-table-cell>
-                <s-text tone="subdued">
-                  {formatDate(bundle.createdAt as unknown as string)}
-                </s-text>
-              </s-index-table-cell>
+                  {/* Type */}
+                  <s-table-cell>
+                    <BundleTypeBadge type={bundle.type as any} />
+                  </s-table-cell>
 
-              <s-index-table-cell>
-                <s-stack direction="inline" gap="tight">
-                  <s-button
-                    variant="tertiary"
-                    onClick={() => navigate(`/app/bundles/${bundle.id}/edit`)}
-                  >
-                    Edit
-                  </s-button>
-                  <s-button
-                    variant="tertiary"
-                    onClick={() => handleAction("duplicate", bundle.id)}
-                  >
-                    Duplicate
-                  </s-button>
-                  <s-button
-                    variant="tertiary"
-                    onClick={() => handleAction("archive", bundle.id)}
-                  >
-                    Archive
-                  </s-button>
-                  <s-button
-                    variant="tertiary"
-                    tone="critical"
-                    onClick={() => handleAction("delete", bundle.id)}
-                  >
-                    Delete
-                  </s-button>
-                </s-stack>
-              </s-index-table-cell>
-            </s-index-table-row>
-          ))}
-        </s-index-table>
+                  {/* Status */}
+                  <s-table-cell>
+                    <StatusBadge status={bundle.status as any} />
+                  </s-table-cell>
+
+                  {/* Products count */}
+                  <s-table-cell>{bundle.items.length}</s-table-cell>
+
+                  {/* Discount */}
+                  <s-table-cell>
+                    {bundle.discount ? (
+                      bundle.discount.type === "PERCENTAGE"
+                        ? `${bundle.discount.value}%`
+                        : bundle.discount.type === "FREE"
+                          ? "Free"
+                          : `$${bundle.discount.value}`
+                    ) : (
+                      <s-text tone="neutral">None</s-text>
+                    )}
+                  </s-table-cell>
+
+                  {/* Created date */}
+                  <s-table-cell>
+                    <s-text tone="neutral">
+                      {formatDate(bundle.createdAt as unknown as string)}
+                    </s-text>
+                  </s-table-cell>
+
+                  {/* Row actions */}
+                  <s-table-cell>
+                    <s-stack direction="inline" gap="base">
+                      <s-button
+                        variant="tertiary"
+                        onClick={() => navigate(`/app/bundles/${bundle.id}/edit`)}
+                      >
+                        Edit
+                      </s-button>
+                      <s-button
+                        variant="tertiary"
+                        onClick={() => handleAction("duplicate", bundle.id)}
+                      >
+                        Duplicate
+                      </s-button>
+                      <s-button
+                        variant="tertiary"
+                        onClick={() => handleAction("archive", bundle.id)}
+                      >
+                        Archive
+                      </s-button>
+                      <s-button
+                        variant="tertiary"
+                        tone="critical"
+                        onClick={() => handleAction("delete", bundle.id)}
+                      >
+                        Delete
+                      </s-button>
+                    </s-stack>
+                  </s-table-cell>
+                </s-table-row>
+              ))
+            )}
+          </s-table-body>
+        </s-table>
       )}
 
       {/* Pagination */}
       {totalPages > 1 && (
         <s-section>
-          <s-stack direction="inline" gap="base" align="center">
+          <s-stack direction="inline" gap="base">
             <s-button
               disabled={page <= 1}
               onClick={() => updateFilter("page", String(page - 1))}
             >
               Previous
             </s-button>
-            <s-text>
-              Page {page} of {totalPages}
-            </s-text>
+            <s-text>Page {page} of {totalPages}</s-text>
             <s-button
               disabled={page >= totalPages}
               onClick={() => updateFilter("page", String(page + 1))}
@@ -310,7 +325,7 @@ export default function BundlesPage() {
         </s-section>
       )}
 
-      {/* Confirm Delete */}
+      {/* Delete confirmation */}
       <ConfirmModal
         open={Boolean(confirmDelete)}
         title="Delete Bundle"
@@ -319,6 +334,7 @@ export default function BundlesPage() {
         destructive
         onConfirm={() => {
           if (confirmDelete) {
+            toastRef.current = null;
             fetcher.submit(
               { intent: "delete", bundleId: confirmDelete },
               { method: "POST" },
