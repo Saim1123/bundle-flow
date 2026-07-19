@@ -8,39 +8,19 @@ export function WizardProgress({ currentStep }: WizardProgressProps) {
   return (
     <s-box padding-block-end="base">
       <s-stack direction="inline" gap="base" alignItems="center">
-        {WIZARD_STEPS.map((step) => {
+        {WIZARD_STEPS.map((step, index) => {
           const isCompleted = currentStep > step.id;
-          const isCurrent = currentStep === step.id;
 
           return (
-            <s-stack
-              key={step.id}
-              direction="inline"
-              gap="small"
-              alignItems="center"
-            >
-              <s-box
-                padding="small"
-                borderRadius="large"
-                background={
-                  isCompleted
-                    ? "strong"
-                    : isCurrent
-                      ? "transparent"
-                      : "subdued"
-                }
-              >
-                <s-text tone={isCompleted || isCurrent ? "success" : "auto"}>
-                  {isCompleted ? "✓" : step.id}
-                </s-text>
-              </s-box>
-              <s-text tone={isCurrent ? "success" : "auto"}>
+            <div key={index} style={{ display: "flex", gap: "4px" }}>
+              <s-icon
+                type={isCompleted ? "toggle-on" : "toggle-off"}
+                tone={isCompleted ? "success" : "auto"}
+              />
+              <s-text tone={isCompleted ? "success" : "auto"}>
                 {step.title}
               </s-text>
-              {step.id < WIZARD_STEPS.length && (
-                <s-text>→</s-text>
-              )}
-            </s-stack>
+            </div>
           );
         })}
       </s-stack>
