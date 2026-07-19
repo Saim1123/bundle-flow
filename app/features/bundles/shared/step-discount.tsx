@@ -34,26 +34,25 @@ export function StepDiscount({ discount, onChange }: StepDiscountProps) {
           }
         >
           {DISCOUNT_TYPE_OPTIONS.map((opt) => (
-            <option key={opt.value} value={opt.value}>
+            <s-option key={opt.value} value={opt.value}>
               {opt.label}
-            </option>
+            </s-option>
           ))}
         </s-select>
 
         {!isFree && (
-          <s-text-field
+          <s-number-field
             label={
               discount.type === "PERCENTAGE"
                 ? "Discount Percentage"
                 : "Discount Amount"
             }
-            type="number"
             value={String(discount.value)}
-            min="0"
-            max={discount.type === "PERCENTAGE" ? "100" : undefined}
+            min={0}
+            max={discount.type === "PERCENTAGE" ? 100 : undefined}
             suffix={discount.type === "PERCENTAGE" ? "%" : undefined}
             prefix={discount.type === "FIXED_AMOUNT" ? "$" : undefined}
-            helpText={
+            details={
               discount.type === "PERCENTAGE"
                 ? "Enter a percentage between 0 and 100."
                 : "Enter the fixed discount amount."
@@ -68,7 +67,7 @@ export function StepDiscount({ discount, onChange }: StepDiscountProps) {
         )}
 
         {isFree && (
-          <s-box padding="base" background="success-subdued" borderRadius="base">
+          <s-box padding="base" background="subdued" borderRadius="base">
             <s-text tone="success">
               This bundle will be completely free for customers.
             </s-text>

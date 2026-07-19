@@ -1,6 +1,5 @@
 import type { WizardFormState } from "~/types";
-import { BUNDLE_TYPE_LABELS, BUNDLE_STATUS_LABELS, DISCOUNT_TYPE_LABELS } from "~/lib/constants";
-import { getBundleTypeIcon } from "~/utils/bundle";
+import { BUNDLE_TYPE_LABELS, DISCOUNT_TYPE_LABELS } from "~/lib/constants";
 import { StatusBadge } from "~/components/ui";
 
 interface StepPreviewProps {
@@ -10,28 +9,25 @@ interface StepPreviewProps {
 export function StepPreview({ formState }: StepPreviewProps) {
   const { type, name, description, status, items, discount, config } = formState;
 
+  console.log('items', items)
+
   return (
     <s-section heading="Bundle Preview">
       <s-stack direction="block" gap="base">
         {/* Header */}
         <s-box padding="base" borderWidth="base" borderRadius="base" background="subdued">
-          <s-stack direction="block" gap="tight">
-            <s-stack direction="inline" gap="tight" align="center">
-              {type && (
-                <s-text variant="headingLg">
-                  {getBundleTypeIcon(type)}
-                </s-text>
-              )}
-              <s-text variant="headingMd">
+          <s-stack direction="block" gap="base">
+            <s-stack direction="inline" gap="small" alignItems="center">
+              <s-heading>
                 {name || "Unnamed Bundle"}
-              </s-text>
+              </s-heading>
               <StatusBadge status={status} />
+              {type && (
+                <s-badge tone="info">{BUNDLE_TYPE_LABELS[type]}</s-badge>
+              )}
             </s-stack>
-            {type && (
-              <s-badge tone="info">{BUNDLE_TYPE_LABELS[type]}</s-badge>
-            )}
             {description && (
-              <s-text tone="subdued">{description}</s-text>
+              <s-text color="subdued">{description}</s-text>
             )}
           </s-stack>
         </s-box>
@@ -39,18 +35,18 @@ export function StepPreview({ formState }: StepPreviewProps) {
         {/* Products */}
         {items.length > 0 && (
           <s-section heading={`Products (${items.length})`}>
-            <s-stack direction="block" gap="tight">
+            <s-stack direction="block" gap="base">
               {items.map((product) => (
-                <s-stack key={product.id} direction="inline" gap="tight" align="center">
-                  {product.featuredImage?.url && (
+                <s-stack key={product.id} direction="inline" gap="base" alignItems="center">
+                  {product.featuredImage?.originalSrc && (
                     <s-thumbnail
-                      source={product.featuredImage.url}
+                      src={product.featuredImage.originalSrc}
                       alt={product.title}
-                      size="extraSmall"
+                      size="base"
                     />
                   )}
                   <s-text>{product.title}</s-text>
-                  <s-text tone="subdued">× {product.quantity}</s-text>
+                  <s-text color="subdued">× {product.quantity}</s-text>
                   {product.isReward && (
                     <s-badge tone="success">Reward</s-badge>
                   )}
@@ -78,7 +74,7 @@ export function StepPreview({ formState }: StepPreviewProps) {
         {config && Object.keys(config).length > 0 && (
           <s-section heading="Configuration">
             <s-box
-              padding="tight"
+              padding="base"
               background="subdued"
               borderRadius="base"
             >

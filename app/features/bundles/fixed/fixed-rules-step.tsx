@@ -14,13 +14,15 @@ export function FixedRulesStep({ config, onChange }: FixedRulesStepProps) {
           purchase the complete bundle as configured.
         </s-paragraph>
         <s-checkbox
+          label="Allow customers to change product quantities"
           checked={config.allowQuantityChange}
           onChange={(e: any) =>
-            onChange({ ...config, allowQuantityChange: e.target.checked })
+            onChange({
+              ...config,
+              allowQuantityChange: e.target.checked,
+            })
           }
-        >
-          Allow customers to change product quantities
-        </s-checkbox>
+        />
       </s-stack>
     </s-section>
   );
