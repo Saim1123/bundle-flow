@@ -15,6 +15,10 @@ import { StepPreview } from "./step-preview";
 interface BundleWizardProps {
   initialState?: Partial<WizardFormState>;
   bundleId?: string;
+  /** Override the form action URL. Defaults to /app/bundles/new or /app/bundles/:id/edit */
+  actionPath?: string;
+  /** Extra intent field sent with the form, useful when posting to a multi-action route */
+  actionIntent?: string;
   onSuccess?: (bundleId: string) => void;
 }
 
@@ -35,6 +39,8 @@ const defaultFormState: WizardFormState = {
 export function BundleWizard({
   initialState,
   bundleId,
+  actionPath,
+  actionIntent,
   onSuccess,
 }: BundleWizardProps) {
   const [step, setStep] = useState(1);
@@ -56,9 +62,12 @@ export function BundleWizard({
       handledRef.current !== fetcher.data.bundleId
     ) {
       handledRef.current = fetcher.data.bundleId;
-      shopify.toast.show(
-        isEditing ? "Bundle updated successfully!" : "Bundle created successfully!",
-      );
+      // Only show toast if no external onSuccess handler (it handles its own toast)
+      if (!actionIntent) {
+        shopify.toast.show(
+          isEditing ? "Bundle updated successfully!" : "Bundle created successfully!",
+        );
+      }
       onSuccess?.(fetcher.data.bundleId);
     }
 
@@ -113,7 +122,7 @@ export function BundleWizard({
   function handleSubmit() {
     if (!formState.type) return;
 
-    const payload = {
+    const payload: Record<string, string> = {
       name: formState.name,
       description: formState.description,
       type: formState.type,
@@ -138,9 +147,18 @@ export function BundleWizard({
       coverImageUrl: formState.items[0]?.featuredImage?.url ?? "",
     };
 
+    // Include intent if provided (for multi-action routes)
+    if (actionIntent) {
+      payload.intent = actionIntent;
+    }
+
+    const defaultAction = isEditing
+      ? `/app/bundles/${bundleId}/edit`
+      : "/app/bundles/new";
+
     fetcher.submit(payload, {
-      method: isEditing ? "PUT" : "POST",
-      action: isEditing ? `/app/bundles/${bundleId}/edit` : "/app/bundles/new",
+      method: "POST",
+      action: actionPath ?? defaultAction,
     });
   }
 
