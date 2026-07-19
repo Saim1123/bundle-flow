@@ -86,11 +86,13 @@ export default function BundlesPage() {
 
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
 
+  const [searchValue, setSearchValue] = useState(filters.search ?? "");
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
   const totalPages = Math.ceil(total / ITEMS_PER_PAGE);
   const currentType = filters.type ?? "";
   const currentStatus = filters.status ?? "";
 
-  // Show toast only once per action response
   useEffect(() => {
     const key = fetcher.data?.intent ?? fetcher.data?.error ?? null;
     if (!key || toastRef.current === key) return;
@@ -118,6 +120,14 @@ export default function BundlesPage() {
     }
     params.set("page", "1");
     setSearchParams(params);
+  }
+
+  function handleSearchInput(value: string) {
+    setSearchValue(value);
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    debounceRef.current = setTimeout(() => {
+      updateFilter("search", value);
+    }, 400);
   }
 
   function handleAction(intent: string, bundleId: string) {
@@ -150,17 +160,15 @@ export default function BundlesPage() {
         />
       ) : (
         <s-table>
-          {/* ── Search field built into the table filter slot ── */}
           <s-search-field
             slot="filters"
             label="Search bundles"
             label-accessibility-visibility="exclusive"
             placeholder="Search bundles..."
-            value={filters.search ?? ""}
-            onInput={(e: any) => updateFilter("search", e.target.value)}
+            value={searchValue}
+            onInput={(e: any) => handleSearchInput(e.target.value)}
           />
 
-          {/* ── Type filter ── */}
           <s-select
             slot="filters"
             label="Type"
@@ -178,7 +186,6 @@ export default function BundlesPage() {
             ))}
           </s-select>
 
-          {/* ── Status filter ── */}
           <s-select
             slot="filters"
             label="Status"
@@ -196,7 +203,6 @@ export default function BundlesPage() {
             ))}
           </s-select>
 
-          {/* ── Table headers ── */}
           <s-table-header-row>
             <s-table-header>Bundle</s-table-header>
             <s-table-header>Type</s-table-header>
@@ -207,7 +213,6 @@ export default function BundlesPage() {
             <s-table-header>Actions</s-table-header>
           </s-table-header-row>
 
-          {/* ── Table body ── */}
           <s-table-body>
             {bundles.length === 0 ? (
               <s-table-row>
@@ -218,7 +223,6 @@ export default function BundlesPage() {
             ) : (
               bundles.map((bundle: BundleWithRelations) => (
                 <s-table-row key={bundle.id}>
-                  {/* Bundle name + image */}
                   <s-table-cell>
                     <s-stack direction="inline" gap="base">
                       {bundle.coverImageUrl && (
@@ -234,20 +238,16 @@ export default function BundlesPage() {
                     </s-stack>
                   </s-table-cell>
 
-                  {/* Type */}
                   <s-table-cell>
                     <BundleTypeBadge type={bundle.type as any} />
                   </s-table-cell>
 
-                  {/* Status */}
                   <s-table-cell>
                     <StatusBadge status={bundle.status as any} />
                   </s-table-cell>
 
-                  {/* Products count */}
                   <s-table-cell>{bundle.items.length}</s-table-cell>
 
-                  {/* Discount */}
                   <s-table-cell>
                     {bundle.discount ? (
                       bundle.discount.type === "PERCENTAGE"
@@ -260,38 +260,36 @@ export default function BundlesPage() {
                     )}
                   </s-table-cell>
 
-                  {/* Created date */}
                   <s-table-cell>
                     <s-text tone="neutral">
                       {formatDate(bundle.createdAt as unknown as string)}
                     </s-text>
                   </s-table-cell>
 
-                  {/* Row actions */}
                   <s-table-cell>
                     <s-stack direction="inline" gap="base">
                       <s-button
                         variant="tertiary"
-                        onClick={() => navigate(`/app/bundles/${bundle.id}/edit`)}
+                        onClick={(e: any) => { e.stopPropagation(); navigate(`/app/bundles/${bundle.id}/edit`); }}
                       >
                         Edit
                       </s-button>
                       <s-button
                         variant="tertiary"
-                        onClick={() => handleAction("duplicate", bundle.id)}
+                        onClick={(e: any) => { e.stopPropagation(); handleAction("duplicate", bundle.id); }}
                       >
                         Duplicate
                       </s-button>
                       <s-button
                         variant="tertiary"
-                        onClick={() => handleAction("archive", bundle.id)}
+                        onClick={(e: any) => { e.stopPropagation(); handleAction("archive", bundle.id); }}
                       >
                         Archive
                       </s-button>
                       <s-button
                         variant="tertiary"
                         tone="critical"
-                        onClick={() => handleAction("delete", bundle.id)}
+                        onClick={(e: any) => { e.stopPropagation(); handleAction("delete", bundle.id); }}
                       >
                         Delete
                       </s-button>
@@ -304,7 +302,6 @@ export default function BundlesPage() {
         </s-table>
       )}
 
-      {/* Pagination */}
       {totalPages > 1 && (
         <s-section>
           <s-stack direction="inline" gap="base">
@@ -325,7 +322,6 @@ export default function BundlesPage() {
         </s-section>
       )}
 
-      {/* Delete confirmation */}
       <ConfirmModal
         open={Boolean(confirmDelete)}
         title="Delete Bundle"
