@@ -107,6 +107,13 @@ export interface Bundle {
 
 // ─── Wizard form state ────────────────────────────────────────────────────────
 
+export interface SelectedBundleImage {
+  /** Shopify File GID, e.g. "gid://shopify/MediaImage/123" */
+  id: string;
+  url: string;
+  altText: string;
+}
+
 export interface WizardFormState {
   type: BundleType | null;
   name: string;
@@ -119,6 +126,8 @@ export interface WizardFormState {
     type: DiscountType;
     value: number;
   };
+  /** Shopify Files image selected for this bundle */
+  coverImage: SelectedBundleImage | null;
 }
 
 // ─── Shopify resource picker shapes ──────────────────────────────────────────

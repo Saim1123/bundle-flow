@@ -7,9 +7,7 @@ interface StepPreviewProps {
 }
 
 export function StepPreview({ formState }: StepPreviewProps) {
-  const { type, name, description, status, items, discount, config } = formState;
-
-  console.log('items', items)
+  const { type, name, description, status, items, discount, config, coverImage } = formState;
 
   return (
     <s-section heading="Bundle Preview">
@@ -31,6 +29,34 @@ export function StepPreview({ formState }: StepPreviewProps) {
             )}
           </s-stack>
         </s-box>
+
+        {/* Cover Image */}
+        {coverImage && (
+          <s-section heading="Bundle Image">
+            <div
+              style={{
+                borderRadius: "var(--p-border-radius-200, 8px)",
+                overflow: "hidden",
+                border: "1px solid var(--p-color-border-subdued, #e1e3e5)",
+                display: "inline-block",
+              }}
+            >
+              <img
+                src={coverImage.url}
+                alt={coverImage.altText || "Bundle image"}
+                style={{
+                  display: "block",
+                  maxWidth: "240px",
+                  maxHeight: "180px",
+                  objectFit: "cover",
+                }}
+              />
+            </div>
+            {coverImage.altText && (
+              <s-text color="subdued">{coverImage.altText}</s-text>
+            )}
+          </s-section>
+        )}
 
         {/* Products */}
         {items.length > 0 && (

@@ -34,6 +34,7 @@ const defaultFormState: WizardFormState = {
     type: "PERCENTAGE",
     value: 0,
   },
+  coverImage: null,
 };
 
 export function BundleWizard({
@@ -144,7 +145,13 @@ export function BundleWizard({
         })),
       ),
       discount: JSON.stringify(formState.discount),
-      coverImageUrl: formState.items[0]?.featuredImage?.url ?? "",
+      // Prefer the explicitly chosen cover image; fall back to first product image
+      coverImageUrl:
+        formState.coverImage?.url ??
+        formState.items[0]?.featuredImage?.url ??
+        "",
+      coverImageId: formState.coverImage?.id ?? "",
+      coverImageAlt: formState.coverImage?.altText ?? "",
     };
 
     // Include intent if provided (for multi-action routes)
@@ -181,7 +188,9 @@ export function BundleWizard({
           name={formState.name}
           description={formState.description}
           status={formState.status}
+          coverImage={formState.coverImage}
           onChange={(field, value) => updateField(field as any, value as any)}
+          onCoverImageChange={(image) => updateField("coverImage", image)}
         />
       )}
 
