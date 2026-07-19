@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { useFetcher } from "react-router";
 import { useAppBridge } from "@shopify/app-bridge-react";
-import type { WizardFormState, BundleType, BundleConfig } from "~/types";
+import type { WizardFormState, BundleType } from "~/types";
 import { getDefaultConfig } from "~/utils/bundle";
 import { WIZARD_STEPS } from "~/lib/constants";
 import { WizardProgress } from "./wizard-progress";
