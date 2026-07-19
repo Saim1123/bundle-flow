@@ -3,7 +3,6 @@ import {
   BUNDLE_TYPE_LABELS,
   BUNDLE_TYPE_DESCRIPTIONS,
 } from "~/lib/constants";
-import { getBundleTypeIcon } from "~/utils/bundle";
 
 interface StepBundleTypeProps {
   selected: BundleType | null;

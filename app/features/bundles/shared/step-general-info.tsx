@@ -27,26 +27,27 @@ export function StepGeneralInfo({
           value={name}
           placeholder="e.g. Gaming Bundle"
           required
-          helpText="This name will be visible to customers."
+          details="This name will be visible to customers."
           onInput={(e: any) => onChange("name", e.target.value)}
         />
-        <s-text-field
+        <s-text-area
           label="Description"
           value={description}
           placeholder="Describe this bundle..."
-          multiline={3}
-          helpText="Optional description shown on the bundle page."
+          details="Optional description shown on the bundle page."
           onInput={(e: any) => onChange("description", e.target.value)}
-        />
+        >
+
+        </s-text-area>
         <s-select
           label="Status"
           value={status}
           onChange={(e: any) => onChange("status", e.target.value)}
         >
           {STATUS_OPTIONS.map((opt) => (
-            <option key={opt.value} value={opt.value}>
+            <s-option key={opt.value} value={opt.value}>
               {opt.label}
-            </option>
+            </s-option>
           ))}
         </s-select>
       </s-stack>
