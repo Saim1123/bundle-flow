@@ -1,16 +1,21 @@
 import { PrismaClient } from "@prisma/client";
 
+// Use globalThis (correct for ESM) instead of global (CommonJS-only)
+// This prevents creating multiple PrismaClient instances during Vite HMR reloads.
 declare global {
   // eslint-disable-next-line no-var
-  var prismaGlobal: PrismaClient;
+  var __prisma: PrismaClient | undefined;
 }
 
-if (process.env.NODE_ENV !== "production") {
-  if (!global.prismaGlobal) {
-    global.prismaGlobal = new PrismaClient();
-  }
+if (!globalThis.__prisma) {
+  globalThis.__prisma = new PrismaClient({
+    log:
+      process.env.NODE_ENV === "development"
+        ? ["query", "error", "warn"]
+        : ["error"],
+  });
 }
 
-const prisma = global.prismaGlobal ?? new PrismaClient();
+const prisma = globalThis.__prisma;
 
 export default prisma;

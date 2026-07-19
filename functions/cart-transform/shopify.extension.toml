@@ -1,0 +1,15 @@
+# BundleFlow Cart Transform Function
+api_version = "2024-10"
+
+[[extensions]]
+name = "BundleFlow Cart Transform"
+handle = "bundle-flow-cart-transform"
+type = "function"
+
+[extensions.build]
+command = "cargo wasi build --profile release"
+path = "dist/index.wasm"
+
+[extensions.ui.paths]
+create = "/app/bundles/new"
+details = "/app/bundles/{{functionId}}"

@@ -1,16 +1,10 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
 generator client {
   provider = "prisma-client-js"
 }
 
-// Note that some adapters may set a maximum length for the String type by default, please ensure your strings are long
-// enough when changing adapters.
-// See https://www.prisma.io/docs/orm/reference/prisma-schema-reference#string for more information
 datasource db {
-  provider = "sqlite"
-  url      = "file:dev.sqlite"
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
 }
 
 model Session {
@@ -31,4 +25,147 @@ model Session {
   emailVerified Boolean?  @default(false)
   refreshToken        String?
   refreshTokenExpires DateTime?
+}
+
+model Shop {
+  id        String   @id @default(cuid())
+  shopDomain String  @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  bundles   Bundle[]
+  settings  Settings?
+}
+
+enum BundleType {
+  FIXED
+  MIX_AND_MATCH
+  BUY_X_GET_Y
+  VOLUME
+  FREQUENTLY_BOUGHT_TOGETHER
+}
+
+enum BundleStatus {
+  ACTIVE
+  INACTIVE
+  ARCHIVED
+  DRAFT
+}
+
+enum DiscountType {
+  PERCENTAGE
+  FIXED_AMOUNT
+  FREE
+}
+
+model Bundle {
+  id          String       @id @default(cuid())
+  shopId      String
+  shop        Shop         @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  name        String
+  description String?
+  type        BundleType
+  status      BundleStatus @default(DRAFT)
+
+  // Bundle-type-specific configuration stored as JSON
+  config      Json         @default("{}")
+
+  // Shopify metafield/function IDs for Cart Transform
+  cartTransformId  String?
+  functionId       String?
+
+  // Thumbnail – store the Shopify product image URL only (no duplication in DB)
+  coverImageUrl    String?
+
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  publishedAt DateTime?
+
+  items       BundleItem[]
+  collections BundleCollection[]
+  discount    BundleDiscount?
+  analytics   BundleAnalytics[]
+
+  @@index([shopId])
+  @@index([type])
+  @@index([status])
+}
+
+model BundleItem {
+  id         String  @id @default(cuid())
+  bundleId   String
+  bundle     Bundle  @relation(fields: [bundleId], references: [id], onDelete: Cascade)
+
+  // Shopify GIDs only — never duplicate product data
+  productId        String
+  variantId        String?
+  quantity         Int     @default(1)
+  position         Int     @default(0)
+
+  // For Buy X Get Y: marks this item as the "get" reward
+  isReward         Boolean @default(false)
+
+  createdAt  DateTime @default(now())
+
+  @@index([bundleId])
+}
+
+model BundleCollection {
+  id           String  @id @default(cuid())
+  bundleId     String
+  bundle       Bundle  @relation(fields: [bundleId], references: [id], onDelete: Cascade)
+
+  collectionId String   // Shopify GID
+  position     Int      @default(0)
+
+  createdAt    DateTime @default(now())
+
+  @@index([bundleId])
+}
+
+model BundleDiscount {
+  id         String       @id @default(cuid())
+  bundleId   String       @unique
+  bundle     Bundle       @relation(fields: [bundleId], references: [id], onDelete: Cascade)
+
+  type       DiscountType
+  value      Float        @default(0)
+  // For volume bundles the tiers live in Bundle.config
+  // This model stores the top-level / default discount
+
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model BundleAnalytics {
+  id         String   @id @default(cuid())
+  bundleId   String
+  bundle     Bundle   @relation(fields: [bundleId], references: [id], onDelete: Cascade)
+
+  date       DateTime @default(now())
+  views      Int      @default(0)
+  addToCarts Int      @default(0)
+  purchases  Int      @default(0)
+  revenue    Float    @default(0)
+
+  @@index([bundleId])
+  @@index([date])
+}
+
+model Settings {
+  id                  String  @id @default(cuid())
+  shopId              String  @unique
+  shop                Shop    @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  currency            String  @default("USD")
+  defaultDiscountType DiscountType @default(PERCENTAGE)
+  cartTransformEnabled Boolean @default(true)
+  analyticsEnabled    Boolean @default(true)
+
+  // App preferences JSON for extensibility
+  preferences         Json    @default("{}")
+
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
 }
