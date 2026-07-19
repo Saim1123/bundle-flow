@@ -7,7 +7,7 @@ interface StepGeneralInfoProps {
   onChange: (field: "name" | "description" | "status", value: string) => void;
 }
 
-const STATUS_OPTIONS = [
+const STATUS_OPTIONS: { label: string; value: BundleStatus }[] = [
   { label: "Draft", value: "DRAFT" },
   { label: "Active", value: "ACTIVE" },
   { label: "Inactive", value: "INACTIVE" },
@@ -36,16 +36,18 @@ export function StepGeneralInfo({
           placeholder="Describe this bundle..."
           details="Optional description shown on the bundle page."
           onInput={(e: any) => onChange("description", e.target.value)}
-        >
-
-        </s-text-area>
+        />
         <s-select
           label="Status"
           value={status}
           onChange={(e: any) => onChange("status", e.target.value)}
         >
           {STATUS_OPTIONS.map((opt) => (
-            <s-option key={opt.value} value={opt.value}>
+            <s-option
+              key={opt.value}
+              value={opt.value}
+              {...(status === opt.value ? { selected: true } : {})}
+            >
               {opt.label}
             </s-option>
           ))}

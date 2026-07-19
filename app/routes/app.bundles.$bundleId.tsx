@@ -16,7 +16,7 @@ export const loader = async ({ request, params }: LoaderFunctionArgs) => {
 
   // Enrich with live Shopify product data
   const productIds = [...new Set(bundle.items.map((i) => i.productId))];
-  const productMap = await fetchProductsByIds(admin.graphql, productIds);
+  const productMap = await fetchProductsByIds(admin, productIds);
   const products = productIds.map((id) => productMap.get(id)).filter(Boolean);
 
   return { bundle, products };

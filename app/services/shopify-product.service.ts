@@ -1,7 +1,12 @@
 /**
  * Fetches current product data from Shopify GraphQL.
  * Never duplicates product info in the DB — always fetch fresh.
+ *
+ * Pass the full `admin` object returned by `authenticate.admin()`,
+ * NOT `admin.graphql` — the service calls `.graphql()` internally.
  */
+
+type AdminContext = { graphql: (query: string, options?: any) => Promise<any> };
 
 const PRODUCT_FIELDS = `
   id
@@ -30,7 +35,7 @@ const PRODUCT_FIELDS = `
 `;
 
 export async function fetchProductsByIds(
-  admin: any,
+  admin: AdminContext,
   productIds: string[],
 ): Promise<Map<string, any>> {
   if (productIds.length === 0) return new Map();
@@ -59,7 +64,7 @@ export async function fetchProductsByIds(
 }
 
 export async function fetchVariantsByIds(
-  admin: any,
+  admin: AdminContext,
   variantIds: string[],
 ): Promise<Map<string, any>> {
   if (variantIds.length === 0) return new Map();
@@ -105,7 +110,7 @@ export async function fetchVariantsByIds(
 }
 
 export async function fetchCollectionsByIds(
-  admin: any,
+  admin: AdminContext,
   collectionIds: string[],
 ): Promise<Map<string, any>> {
   if (collectionIds.length === 0) return new Map();

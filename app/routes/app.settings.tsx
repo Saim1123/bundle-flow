@@ -65,98 +65,104 @@ export default function SettingsPage() {
     <s-page heading="Settings">
       <fetcher.Form method="POST">
         {/* Currency */}
-        <s-section heading="Currency & Pricing">
-          <s-stack direction="block" gap="base">
-            <s-select
-              label="Default Currency"
-              name="currency"
-              defaultValue={settings.currency}
-            >
-              {CURRENCY_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </s-select>
+        <s-stack gap="base">
+          <s-section heading="Currency & Pricing">
+            <s-stack direction="block" gap="base">
+              <s-select
+                label="Default Currency"
+                name="currency"
+                value={settings.currency}
+              >
+                {CURRENCY_OPTIONS.map((opt) => (
+                  <s-option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </s-option>
+                ))}
+              </s-select>
 
-            <s-select
-              label="Default Discount Type"
-              name="defaultDiscountType"
-              defaultValue={settings.defaultDiscountType}
-            >
-              {DISCOUNT_TYPE_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </s-select>
-          </s-stack>
-        </s-section>
+              <s-select
+                label="Default Discount Type"
+                name="defaultDiscountType"
+                value={settings.defaultDiscountType}
+              >
+                {DISCOUNT_TYPE_OPTIONS.map((opt) => (
+                  <s-option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </s-option>
+                ))}
+              </s-select>
+            </s-stack>
+          </s-section>
 
-        {/* Cart Transform */}
-        <s-section heading="Cart Transform">
-          <s-stack direction="block" gap="base">
-            <s-paragraph>
-              Cart Transform ensures customers check out with the actual bundle
-              products instead of a placeholder. Inventory and fulfillment are
-              managed automatically by Shopify.
-            </s-paragraph>
-            <input
-              type="hidden"
-              name="cartTransformEnabled"
-              value={settings.cartTransformEnabled ? "true" : "false"}
-            />
-            <s-checkbox
-              name="cartTransformEnabledUI"
-              defaultChecked={settings.cartTransformEnabled}
-              onChange={(e: any) => {
-                const hidden = document.querySelector<HTMLInputElement>(
-                  'input[name="cartTransformEnabled"]',
-                );
-                if (hidden) hidden.value = e.target.checked ? "true" : "false";
-              }}
-            >
-              Enable Cart Transform for all bundles
-            </s-checkbox>
-          </s-stack>
-        </s-section>
+          {/* Cart Transform */}
+          <s-section heading="Cart Transform">
+            <s-stack direction="block" gap="base">
+              <s-paragraph>
+                Cart Transform ensures customers check out with the actual bundle
+                products instead of a placeholder. Inventory and fulfillment are
+                managed automatically by Shopify.
+              </s-paragraph>
+              <input
+                type="hidden"
+                name="cartTransformEnabled"
+                value={settings.cartTransformEnabled ? "true" : "false"}
+              />
+              <s-checkbox
+                name="cartTransformEnabledUI"
+                label="Enable Cart Transform for all bundles"
+                defaultChecked={settings.cartTransformEnabled}
+                onChange={(e: any) => {
+                  const hidden = document.querySelector<HTMLInputElement>(
+                    'input[name="cartTransformEnabled"]',
+                  );
 
-        {/* Analytics */}
-        <s-section heading="Analytics">
-          <s-stack direction="block" gap="base">
-            <s-paragraph>
-              Track views, add-to-cart events, purchases, and revenue for each
-              bundle.
-            </s-paragraph>
-            <input
-              type="hidden"
-              name="analyticsEnabled"
-              value={settings.analyticsEnabled ? "true" : "false"}
-            />
-            <s-checkbox
-              name="analyticsEnabledUI"
-              defaultChecked={settings.analyticsEnabled}
-              onChange={(e: any) => {
-                const hidden = document.querySelector<HTMLInputElement>(
-                  'input[name="analyticsEnabled"]',
-                );
-                if (hidden) hidden.value = e.target.checked ? "true" : "false";
-              }}
-            >
-              Enable bundle analytics tracking
-            </s-checkbox>
-          </s-stack>
-        </s-section>
+                  if (hidden) {
+                    hidden.value = e.currentTarget.checked ? "true" : "false";
+                  }
+                }}
+              />
+            </s-stack>
+          </s-section>
 
-        <s-section>
-          <s-button
-            variant="primary"
-            submit
-            {...(isSaving ? { loading: true } : {})}
-          >
-            Save Settings
-          </s-button>
-        </s-section>
+          {/* Analytics */}
+          <s-section heading="Analytics">
+            <s-stack direction="block" gap="base">
+              <s-paragraph>
+                Track views, add-to-cart events, purchases, and revenue for each
+                bundle.
+              </s-paragraph>
+              <input
+                type="hidden"
+                name="analyticsEnabled"
+                value={settings.analyticsEnabled ? "true" : "false"}
+              />
+              <s-checkbox
+                name="analyticsEnabledUI"
+                label="Enable bundle analytics tracking"
+                defaultChecked={settings.analyticsEnabled}
+                onChange={(e: any) => {
+                  const hidden = document.querySelector<HTMLInputElement>(
+                    'input[name="analyticsEnabled"]',
+                  );
+
+                  if (hidden) {
+                    hidden.value = e.target.checked ? "true" : "false";
+                  }
+                }}
+              />
+            </s-stack>
+          </s-section>
+
+          <s-section>
+            <s-button
+              variant="primary"
+              type="submit"
+              {...(isSaving ? { loading: true } : {})}
+            >
+              Save Settings
+            </s-button>
+          </s-section>
+        </s-stack>
       </fetcher.Form>
     </s-page>
   );

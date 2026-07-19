@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useFetcher } from "react-router";
 import { useAppBridge } from "@shopify/app-bridge-react";
 import type { WizardFormState, BundleType, BundleConfig } from "~/types";
@@ -46,6 +46,26 @@ export function BundleWizard({
   const shopify = useAppBridge();
   const isEditing = Boolean(bundleId);
   const isSubmitting = fetcher.state !== "idle";
+  // Prevent the success handler from firing on every re-render after submission
+  const handledRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (
+      fetcher.data?.bundleId &&
+      !fetcher.data?.error &&
+      handledRef.current !== fetcher.data.bundleId
+    ) {
+      handledRef.current = fetcher.data.bundleId;
+      shopify.toast.show(
+        isEditing ? "Bundle updated successfully!" : "Bundle created successfully!",
+      );
+      onSuccess?.(fetcher.data.bundleId);
+    }
+
+    if (fetcher.data?.error) {
+      shopify.toast.show(fetcher.data.error, { isError: true });
+    }
+  }, [fetcher.data]);
 
   function updateField<K extends keyof WizardFormState>(
     key: K,
@@ -124,18 +144,6 @@ export function BundleWizard({
     });
   }
 
-  // Handle success
-  if (fetcher.data?.bundleId && !fetcher.data?.error) {
-    shopify.toast.show(
-      isEditing ? "Bundle updated successfully!" : "Bundle created successfully!",
-    );
-    onSuccess?.(fetcher.data.bundleId);
-  }
-
-  if (fetcher.data?.error) {
-    shopify.toast.show(fetcher.data.error, { isError: true });
-  }
-
   const isLastStep = step === WIZARD_STEPS.length;
 
   return (
@@ -202,6 +210,7 @@ export function BundleWizard({
         ) : (
           <s-button
             variant="primary"
+            disabled={isSubmitting}
             onClick={handleSubmit}
             {...(isSubmitting ? { loading: true } : {})}
           >
