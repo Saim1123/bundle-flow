@@ -7,10 +7,7 @@ interface StepGeneralInfoProps {
   description: string;
   status: BundleStatus;
   coverImage: SelectedBundleImage | null;
-  onChange: (
-    field: "name" | "description" | "status",
-    value: string,
-  ) => void;
+  onChange: (field: "name" | "description" | "status", value: string) => void;
   onCoverImageChange: (image: SelectedBundleImage | null) => void;
 }
 
@@ -42,6 +39,7 @@ export function StepGeneralInfo({
             details="This name will be visible to customers."
             onInput={(e: any) => onChange("name", e.target.value)}
           />
+
           <s-text-area
             label="Description"
             value={description}
@@ -49,6 +47,7 @@ export function StepGeneralInfo({
             details="Optional description shown on the bundle page."
             onInput={(e: any) => onChange("description", e.target.value)}
           />
+
           <s-select
             label="Status"
             value={status}
@@ -66,75 +65,24 @@ export function StepGeneralInfo({
           </s-select>
 
           {/* ── Bundle Image ── */}
-          <div>
-            <p
-              style={{
-                margin: "0 0 6px",
-                fontSize: "14px",
-                fontWeight: 550,
-                color: "var(--p-color-text, #303030)",
-              }}
-            >
-              Bundle Image
-            </p>
+          <s-stack direction="block" gap="base">
+            <s-text tone="neutral">Bundle Image</s-text>
 
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "16px",
-                flexWrap: "wrap",
-              }}
-            >
-              {/* Thumbnail or placeholder */}
+            <s-stack direction="inline" gap="base">
+              {/* Thumbnail preview or placeholder */}
               {coverImage ? (
-                <div
-                  style={{
-                    width: "80px",
-                    height: "80px",
-                    borderRadius: "var(--p-border-radius-200, 8px)",
-                    overflow: "hidden",
-                    border:
-                      "1px solid var(--p-color-border-subdued, #e1e3e5)",
-                    flexShrink: 0,
-                  }}
-                >
-                  <img
-                    src={coverImage.url}
-                    alt={coverImage.altText || "Bundle image"}
-                    style={{
-                      width: "100%",
-                      height: "100%",
-                      objectFit: "cover",
-                      display: "block",
-                    }}
-                  />
-                </div>
+                <s-thumbnail
+                  src={coverImage.url}
+                  alt={coverImage.altText || "Bundle image"}
+                  size="large"
+                />
               ) : (
-                <div
-                  aria-label="No image selected"
-                  style={{
-                    width: "80px",
-                    height: "80px",
-                    borderRadius: "var(--p-border-radius-200, 8px)",
-                    border:
-                      "2px dashed var(--p-color-border, #8c9196)",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    background:
-                      "var(--p-color-bg-surface-secondary, #f9fafb)",
-                    flexShrink: 0,
-                    fontSize: "28px",
-                    opacity: 0.5,
-                  }}
-                >
-                  🖼️
-                </div>
+                <s-box padding="base" borderWidth="base" borderRadius="base" background="subdued">
+                  <s-text tone="neutral">No image selected</s-text>
+                </s-box>
               )}
 
-              {/* Action buttons */}
-              <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+              <s-stack direction="block" gap="base">
                 <s-button
                   variant="secondary"
                   onClick={() => setImageModalOpen(true)}
@@ -148,24 +96,19 @@ export function StepGeneralInfo({
                     tone="critical"
                     onClick={() => onCoverImageChange(null)}
                   >
-                    Remove Image
+                    Remove
                   </s-button>
                 )}
-              </div>
-            </div>
+              </s-stack>
+            </s-stack>
 
             {coverImage && (
-              <p
-                style={{
-                  margin: "6px 0 0",
-                  fontSize: "12px",
-                  color: "var(--p-color-text-secondary, #616161)",
-                }}
-              >
+              <s-text tone="neutral">
                 {coverImage.altText || coverImage.id.split("/").pop()}
-              </p>
+              </s-text>
             )}
-          </div>
+          </s-stack>
+
         </s-stack>
       </s-section>
 
